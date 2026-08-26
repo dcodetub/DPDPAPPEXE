@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DPDP Readiness — Compliance Dossier</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Source+Sans+3:wght@300;400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:      #F7F6F1;
+  --panel:      #FFFFFF;
+  --border:     #E3E0D5;
+  --ink:        #191B22;
+  --ink-soft:   #565349;
+  --muted:      #8A867A;
+
+  --indigo:     #2B2F72;
+  --indigo-deep:#1D2054;
+  --indigo-soft:#EEF0FA;
+
+  --ochre:      #B9782E;
+  --ochre-soft: #FBF1E3;
+
+  --sage:       #3E7A5C;
+  --sage-soft:  #EAF3EE;
+
+  --red:        #A93C3C;
+  --red-soft:   #FBEBEA;
+
+  --serif: 'Source Serif 4', Georgia, serif;
+  --sans:  'Source Sans 3', -apple-system, sans-serif;
+  --mono:  'Source Code Pro', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════ SHELL LAYOUT ═══════════════ */
+.shell {
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  min-height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--indigo-deep);
+  color: #EDEEF7;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.brand { display: flex; flex-direction: column; gap: 2px; }
+.brand-mark { font-family: var(--serif); font-size: 20px; font-weight: 700; letter-spacing: 0.01em; color: #fff; }
+.brand-sub { font-family: var(--sans); font-size: 11px; color: #9EA3D4; letter-spacing: 0.08em; text-transform: uppercase; }
+
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  font-family: var(--sans); font-size: 14px; font-weight: 500; color: #C2C5E8;
+  padding: 10px 12px; border-radius: 6px; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  transition: background 0.15s, color 0.15s; user-select: none;
+}
+.nav-item .n-icon { font-size: 15px; width: 18px; text-align: center; opacity: 0.85; }
+.nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+.nav-item.active { background: #fff; color: var(--indigo-deep); }
+.nav-item.active .n-icon { opacity: 1; }
+
+.sidebar-footer {
+  margin-top: auto; font-family: var(--sans); font-size: 11px; color: #7A7FBE;
+  line-height: 1.6; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 16px;
+}
+
+/* ── MAIN ── */
+.main { padding: 36px 44px; max-width: 1180px; }
+.page { display: none; }
+.page.active { display: block; animation: rise 0.25s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.page-eyebrow { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--indigo); margin-bottom: 6px; }
+.page-title { font-family: var(--serif); font-size: 30px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.page-desc { font-family: var(--sans); font-size: 14px; color: var(--ink-soft); max-width: 680px; line-height: 1.6; margin-bottom: 28px; }
+
+/* ═══════════════ CARDS / PANELS ═══════════════ */
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 1px 2px rgba(25,27,34,0.04); }
+.panel-head { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.panel-head-title { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: 0.03em; color: var(--ink); }
+.panel-body { padding: 22px; }
+
+/* ── FORM ── */
+.field { margin-bottom: 18px; }
+.field label { display: block; font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
+.field input {
+  width: 100%; font-family: var(--mono); font-size: 13px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--paper); color: var(--ink);
+  outline: none; transition: border-color 0.15s, background 0.15s;
+}
+.field input:focus { border-color: var(--indigo); background: #fff; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.hint { font-family: var(--sans); font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+/* ── BUTTONS ── */
+.btn {
+  font-family: var(--sans); font-size: 13px; font-weight: 600; padding: 10px 20px; border-radius: 6px;
+  border: 1px solid transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  transition: all 0.15s;
+}
+.btn-primary { background: var(--indigo); color: #fff; }
+.btn-primary:hover { background: var(--indigo-deep); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-outline { background: #fff; color: var(--indigo); border-color: var(--border); }
+.btn-outline:hover { border-color: var(--indigo); }
+.btn-ghost { background: transparent; color: var(--ink-soft); border-color: transparent; padding: 8px 14px; }
+.btn-ghost:hover { color: var(--ink); background: var(--paper); }
+
+/* ═══════════════ DASHBOARD STAT CARDS ═══════════════ */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+.stat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+.stat-card .s-label { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.stat-card .s-value { font-family: var(--serif); font-size: 26px; font-weight: 600; color: var(--ink); }
+.stat-card.accent-indigo .s-value { color: var(--indigo); }
+.stat-card.accent-sage .s-value { color: var(--sage); }
+.stat-card.accent-ochre .s-value { color: var(--ochre); }
+.stat-card .s-sub { font-family: var(--sans); font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* ═══════════════ STATUS BADGES ═══════════════ */
+.status-badge { font-family: var(--sans); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 20px; display: inline-block; }
+.status-QUEUED       { background: var(--ochre-soft); color: var(--ochre); }
+.status-CRAWLING      { background: var(--indigo-soft); color: var(--indigo); }
+.status-CRAWL_COMPLETE{ background: var(--sage-soft); color: var(--sage); }
+.status-FAILED_CRAWL  { background: var(--red-soft); color: var(--red); }
+
+/* ═══════════════ SCAN RESULTS TABLE ═══════════════ */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { font-family: var(--sans); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { font-family: var(--sans); font-size: 13px; color: var(--ink); padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--paper); }
+.cell-url { font-family: var(--mono); font-size: 12px; color: var(--indigo); word-break: break-all; }
+.tag-priority { font-family: var(--mono); font-size: 10px; background: var(--ochre-soft); color: var(--ochre); padding: 2px 7px; border-radius: 4px; display: inline-block; }
+
+/* ═══════════════ EMPTY / LOADING ═══════════════ */
+.empty-state { text-align: center; padding: 56px 24px; color: var(--muted); }
+.empty-state .e-icon { font-family: var(--serif); font-size: 34px; margin-bottom: 10px; color: var(--border); }
+.empty-state .e-text { font-family: var(--sans); font-size: 13px; line-height: 1.8; }
+.spinner { width: 15px; height: 15px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ═══════════════ EXPORT MENU ═══════════════ */
+.export-wrap { position: relative; display: inline-block; }
+.export-menu {
+  display: none; position: absolute; right: 0; top: calc(100% + 6px);
+  background: #fff; border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(25,27,34,0.12); min-width: 170px; z-index: 20; overflow: hidden;
+}
+.export-menu.open { display: block; }
+.export-menu button { width: 100%; text-align: left; padding: 10px 14px; font-family: var(--sans); font-size: 13px; color: var(--ink); background: none; border: none; cursor: pointer; }
+.export-menu button:hover { background: var(--paper); }
+
+/* ═══════════════ SCAN LOOKUP ═══════════════ */
+.lookup-row { display: flex; gap: 10px; margin-bottom: 24px; }
+.lookup-row input { flex: 1; font-family: var(--mono); font-size: 13px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); }
+
+/* ═══════════════ COMMENCEMENT TIMELINE BANNER ═══════════════ */
+.timeline-banner {
+  background: var(--indigo-soft); border: 1px solid #C9CDEE; border-radius: 10px;
+  padding: 16px 20px; margin-bottom: 18px;
+}
+.timeline-title { font-family: var(--sans); font-size: 12px; font-weight: 700; color: var(--indigo); letter-spacing: 0.03em; margin-bottom: 8px; }
+.timeline-row { display: flex; gap: 10px; align-items: baseline; font-family: var(--sans); font-size: 12.5px; color: var(--ink-soft); line-height: 1.7; }
+.timeline-date { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--indigo); white-space: nowrap; min-width: 92px; }
+
+.disclaimer {
+  font-family: var(--sans); font-size: 11.5px; color: var(--muted);
+  background: var(--ochre-soft); border: 1px solid #EBD8B8;
+  border-radius: 8px; padding: 12px 16px; margin-bottom: 24px; line-height: 1.6;
+}
+.disclaimer strong { color: var(--ochre); }
+.disclaimer a { color: var(--ochre); }
+
+/* ═══════════════ CHECKLIST — COMPANY FIELD + PROGRESS ═══════════════ */
+.checklist-toolbar { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 20px; flex-wrap: wrap; }
+.checklist-toolbar .field { margin-bottom: 0; flex: 1; min-width: 220px; }
+
+.checklist-progress {
+  display: flex; align-items: center; gap: 20px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px 22px; margin-bottom: 24px; flex-wrap: wrap;
+}
+.cp-stat { font-family: var(--sans); font-size: 12.5px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.cp-stat .n-impl { color: var(--sage); }
+.cp-stat .n-notimpl { color: var(--red); }
+.cp-stat .n-open { color: var(--muted); }
+.cp-track { flex: 1; min-width: 120px; height: 8px; background: var(--paper); border-radius: 4px; overflow: hidden; border: 1px solid var(--border); display: flex; }
+.cp-fill-impl { height: 100%; background: var(--sage); }
+.cp-fill-notimpl { height: 100%; background: var(--red); }
+
+/* ═══════════════ CHECKLIST — CATEGORY ACCORDION ═══════════════ */
+.category-list { display: flex; flex-direction: column; gap: 12px; }
+
+.category-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+
+.category-head { display: flex; align-items: flex-start; gap: 14px; padding: 18px 20px; cursor: pointer; }
+
+.cat-toggle {
+  flex-shrink: 0; width: 24px; height: 24px; border-radius: 6px;
+  background: var(--indigo-soft); color: var(--indigo);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 15px; font-weight: 700;
+  transition: transform 0.2s;
+}
+.category-card.expanded .cat-toggle { transform: rotate(45deg); }
+
+.cat-main { flex: 1; min-width: 0; }
+.cat-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.cat-rule-tag { font-family: var(--mono); font-size: 10.5px; font-weight: 500; color: var(--indigo); background: var(--indigo-soft); padding: 2px 8px; border-radius: 4px; }
+.cat-effective-tag { font-family: var(--mono); font-size: 10px; color: var(--ochre); background: var(--ochre-soft); padding: 2px 8px; border-radius: 4px; }
+.cat-title { font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--ink); }
+.cat-desc { font-family: var(--sans); font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+
+.cat-progress-pill {
+  flex-shrink: 0; font-family: var(--mono); font-size: 11px; font-weight: 600;
+  padding: 4px 10px; border-radius: 20px; white-space: nowrap; margin-top: 2px;
+  background: var(--paper); color: var(--muted); border: 1px solid var(--border);
+}
+.cat-progress-pill.all-done { background: var(--sage-soft); color: var(--sage); border-color: transparent; }
+.cat-progress-pill.has-gaps { background: var(--red-soft); color: var(--red); border-color: transparent; }
+
+.checkpoint-list { display: none; border-top: 1px solid var(--border); }
+.category-card.expanded .checkpoint-list { display: block; }
+
+.checkpoint-row {
+  display: flex; align-items: flex-start; gap: 16px; padding: 16px 20px 16px 58px;
+  border-bottom: 1px solid var(--border);
+}
+.checkpoint-row:last-child { border-bottom: none; }
+
+.checkpoint-main { flex: 1; min-width: 0; }
+.checkpoint-label { font-family: var(--sans); font-size: 13px; color: var(--ink); line-height: 1.55; margin-bottom: 4px; }
+.checkpoint-cite { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+
+.radio-group { flex-shrink: 0; display: flex; gap: 8px; margin-top: 1px; }
+.radio-option {
+  display: flex; align-items: center; gap: 6px; cursor: pointer;
+  font-family: var(--sans); font-size: 11.5px; font-weight: 600;
+  padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);
+  color: var(--muted); white-space: nowrap; transition: all 0.15s; user-select: none;
+}
+.radio-option .r-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; flex-shrink: 0; }
+.radio-option:hover { border-color: var(--ink-soft); color: var(--ink-soft); }
+.radio-option.selected-impl { background: var(--sage-soft); border-color: var(--sage); color: var(--sage); }
+.radio-option.selected-impl .r-dot { background: var(--sage); }
+.radio-option.selected-notimpl { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+.radio-option.selected-notimpl .r-dot { background: var(--red); }
+
+@media print {
+  .sidebar, .lookup-row, .export-wrap, .btn, .checklist-toolbar, .radio-group { display: none !important; }
+  .shell { grid-template-columns: 1fr; }
+  .checkpoint-list { display: block !important; }
+  .category-card.expanded .cat-toggle,
+  .cat-toggle { display: none; }
+  .checkpoint-row { padding-left: 20px; }
+  .checkpoint-row::after {
+    content: attr(data-print-status);
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 4px; margin-left: auto; align-self: center;
+  }
+}
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { flex-direction: row; overflow-x: auto; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  .main { padding: 20px; }
+  .checkpoint-row { padding-left: 20px; flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">DPDP Readiness</div>
+      <div class="brand-sub">Compliance Dossier</div>
+    </div>
+
+    <div class="nav">
+      <div class="nav-item active" data-page="dashboard" onclick="switchPage('dashboard')">
+        <span class="n-icon">◆</span> Overview
+      </div>
+      <div class="nav-item" data-page="results" onclick="switchPage('results')">
+        <span class="n-icon">▤</span> Scan Results
+      </div>
+      <div class="nav-item" data-page="checklist" onclick="switchPage('checklist')">
+        <span class="n-icon">✓</span> Compliance Checklist
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      Phase 1 · MVP<br>
+      Sourced from the DPDP Rules, 2025 (Gazette G.S.R. 846(E)).
+    </div>
+  </div>
+
+  <!-- ═══ MAIN ═══ -->
+  <div class="main">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-eyebrow">Overview</div>
+      <div class="page-title">Start a new readiness scan</div>
+      <div class="page-desc">Crawl a company's public website to surface DPDP-relevant pages — privacy notices, consent flows, contact and grievance details — as a starting point for a compliance review.</div>
+
+      <div class="stat-grid">
+        <div class="stat-card accent-indigo">
+          <div class="s-label">Last Scan</div>
+          <div class="s-value" id="stat-last-status">—</div>
+          <div class="s-sub" id="stat-last-domain">No scans yet</div>
+        </div>
+        <div class="stat-card accent-sage">
+          <div class="s-label">Pages Crawled</div>
+          <div class="s-value" id="stat-pages">—</div>
+          <div class="s-sub">Most recent scan</div>
+        </div>
+        <div class="stat-card accent-ochre">
+          <div class="s-label">Checklist Progress</div>
+          <div class="s-value" id="stat-checklist">0%</div>
+          <div class="s-sub" id="stat-checklist-sub">0 of 0 checkpoints implemented</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-label">Page Limit</div>
+          <div class="s-value">50</div>
+          <div class="s-sub">Default per scan</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="panel-head-title">New Scan</span></div>
+        <div class="panel-body">
+          <div class="field-row">
+            <div class="field">
+              <label>Company Website URL *</label>
+              <input type="text" id="input-url" placeholder="example.com" />
+              <div class="hint">HTTPS only. A scheme is added automatically if omitted.</div>
+            </div>
+            <div class="field">
+              <label>Company Name</label>
+              <input type="text" id="input-name" placeholder="Example Corp (optional)" />
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="startScan()" id="btn-start-scan">
+            <span>▶</span> Start Scan
+          </button>
+          <span id="scan-start-error" style="font-family:var(--sans);font-size:12px;color:var(--red);margin-left:12px;"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SCAN RESULTS ═══ -->
+    <div class="page" id="page-results">
+      <div class="page-eyebrow">Scan Results</div>
+      <div class="page-title">Crawled pages</div>
+      <div class="page-desc">Look up a scan by ID to review its status and every page discovered during the crawl.</div>
+
+      <div class="lookup-row">
+        <input type="text" id="input-scan-id" placeholder="Paste a scan ID…" />
+        <button class="btn btn-outline" onclick="lookupScan()">Look Up</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-head-title" id="results-title">No scan loaded</span>
+          <div class="export-wrap">
+            <button class="btn btn-ghost" id="btn-export" onclick="toggleExportMenu('export-menu')" style="display:none;">Export ▾</button>
+            <div class="export-menu" id="export-menu">
+              <button onclick="exportScan('csv')">Download CSV</button>
+              <button onclick="exportScan('json')">Download JSON</button>
+              <button onclick="window.print()">Print / Save PDF</button>
+            </div>
+          </div>
+        </div>
+        <div id="results-body">
+          <div class="empty-state">
+            <div class="e-icon">▤</div>
+            <div class="e-text">Start a scan from Overview, then look it up here —<br>or paste a scan ID above.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ CHECKLIST ═══ -->
+    <div class="page" id="page-checklist">
+      <div class="page-eyebrow">Compliance Checklist</div>
+      <div class="page-title">Digital Personal Data Protection Rules, 2025</div>
+      <div class="page-desc">Checkpoints drawn directly from the Gazette-published Rules (G.S.R. 846(E), 13 November 2025). Expand a category, then mark each checkpoint Implemented or Not Implemented as you walk through it with the company.</div>
+
+      <div class="timeline-banner">
+        <div class="timeline-title">Commencement schedule — Rule 1(2)–(4)</div>
+        <div class="timeline-row"><span class="timeline-date">13 Nov 2025</span> Rules 1, 2 and 17–21 (definitions, Board formation) — already in force.</div>
+        <div class="timeline-row"><span class="timeline-date">13 Nov 2026</span> Rule 4 (Consent Manager registration) — in force one year after publication.</div>
+        <div class="timeline-row"><span class="timeline-date">13 May 2027</span> Rules 3, 5–16, 22 and 23 — the bulk of substantive obligations below — in force eighteen months after publication.</div>
+      </div>
+
+      <div class="disclaimer">
+        <strong>Not legal advice.</strong> Checkpoints are drawn directly from the Digital Personal Data Protection Rules, 2025, notified by the Ministry of Electronics and Information Technology (G.S.R. 846(E), dated 13 November 2025) under the Digital Personal Data Protection Act, 2023. Wording is paraphrased for checklist use — confirm exact obligations and current applicability with qualified legal counsel before relying on this for compliance decisions.
+      </div>
+
+      <div class="checklist-toolbar">
+        <div class="field">
+          <label>Company / Engagement Name (for export)</label>
+          <input type="text" id="input-checklist-company" placeholder="e.g. Example Corp — Q3 Review" oninput="saveCompanyName()" />
+        </div>
+        <div class="export-wrap">
+          <button class="btn btn-outline" onclick="toggleExportMenu('checklist-export-menu')">Export ▾</button>
+          <div class="export-menu" id="checklist-export-menu">
+            <button onclick="exportChecklist('csv')">Download CSV</button>
+            <button onclick="exportChecklist('json')">Download JSON</button>
+            <button onclick="window.print()">Print / Save PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="checklist-progress">
+        <div class="cp-stat"><span class="n-impl" id="cl-impl">0</span> Implemented</div>
+        <div class="cp-stat"><span class="n-notimpl" id="cl-notimpl">0</span> Not Implemented</div>
+        <div class="cp-stat"><span class="n-open" id="cl-open">0</span> Not Yet Assessed</div>
+        <div class="cp-track">
+          <div class="cp-fill-impl" id="cl-bar-impl" style="width:0%"></div>
+          <div class="cp-fill-notimpl" id="cl-bar-notimpl" style="width:0%"></div>
+        </div>
+        <div class="cp-stat" id="cl-total-label">of 0 total</div>
+      </div>
+
+      <div class="category-list" id="category-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API = '';
+
+// ═══════════════ NAV ═══════════════
+function switchPage(name) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === name));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+}
+
+// ═══════════════ DASHBOARD: START SCAN ═══════════════
+let lastScanId = localStorage.getItem('dpdp_last_scan_id') || null;
+
+async function startScan() {
+  const url = document.getElementById('input-url').value.trim();
+  const name = document.getElementById('input-name').value.trim();
+  const errEl = document.getElementById('scan-start-error');
+  const btn = document.getElementById('btn-start-scan');
+  errEl.textContent = '';
+
+  if (!url) { errEl.textContent = 'Please enter a company URL.'; return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Starting…';
+
+  try {
+    const r = await fetch(`${API}/api/scans`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ company_url: url, company_name: name || null }),
+    });
+    const d = await r.json();
+
+    if (!r.ok) {
+      errEl.textContent = d.detail || 'Could not start scan.';
+    } else {
+      lastScanId = d.scan_id;
+      localStorage.setItem('dpdp_last_scan_id', lastScanId);
+      document.getElementById('stat-last-status').textContent = 'QUEUED';
+      document.getElementById('stat-last-domain').textContent = d.approved_domain;
+      switchPage('results');
+      document.getElementById('input-scan-id').value = lastScanId;
+      lookupScan();
+    }
+  } catch (e) {
+    errEl.textContent = 'Request failed: ' + e.message;
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span>▶</span> Start Scan';
+}
+
+// ═══════════════ SCAN RESULTS ═══════════════
+let currentScanId = null;
+let currentScanData = null;
+let pollTimer = null;
+
+async function lookupScan() {
+  const id = document.getElementById('input-scan-id').value.trim();
+  if (!id) return;
+  currentScanId = id;
+  await fetchScan(id);
+  clearInterval(pollTimer);
+  pollTimer = setInterval(() => fetchScan(id, true), 3000);
+}
+
+async function fetchScan(id, silent) {
+  try {
+    const r = await fetch(`${API}/api/scans/${id}`);
+    if (!r.ok) {
+      if (!silent) {
+        document.getElementById('results-body').innerHTML =
+          `<div class="empty-state"><div class="e-icon">⚠</div><div class="e-text">Scan not found.</div></div>`;
+      }
+      return;
+    }
+    const d = await r.json();
+    currentScanData = d;
+    renderScan(d);
+
+    if (d.status === 'CRAWL_COMPLETE' || d.status === 'FAILED_CRAWL') {
+      clearInterval(pollTimer);
+    }
+
+    document.getElementById('stat-last-status').textContent = d.status;
+    document.getElementById('stat-pages').textContent = d.pages_crawled;
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function renderScan(d) {
+  document.getElementById('results-title').textContent = `Scan ${d.scan_id.slice(0,8)}… — ${d.pages_crawled} page(s)`;
+  document.getElementById('btn-export').style.display = d.pages.length ? 'inline-flex' : 'none';
+
+  const badge = `<span class="status-badge status-${d.status}">${d.status.replace('_',' ')}</span>`;
+
+  if (!d.pages.length) {
+    document.getElementById('results-body').innerHTML = `
+      <div class="empty-state">
+        <div class="e-icon">◷</div>
+        <div class="e-text">${badge}<br><br>${d.status === 'FAILED_CRAWL' ? (d.error_message || 'Crawl failed.') : 'Crawling in progress — this refreshes automatically.'}</div>
+      </div>`;
+    return;
+  }
+
+  const rows = d.pages.map(p => `
+    <tr>
+      <td class="cell-url">${p.url}</td>
+      <td>${p.status_code ?? '—'}</td>
+      <td>${p.title ? escapeHtml(p.title) : '<span style="color:var(--muted)">—</span>'}</td>
+      <td>${p.priority_match ? `<span class="tag-priority">${p.priority_match}</span>` : ''}</td>
+      <td>${p.fetch_error ? `<span style="color:var(--red);font-size:12px;">${escapeHtml(p.fetch_error)}</span>` : ''}</td>
+    </tr>`).join('');
+
+  document.getElementById('results-body').innerHTML = `
+    <div style="padding:14px 22px 0;">${badge}</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>URL</th><th>Status</th><th>Title</th><th>Match</th><th>Error</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function toggleExportMenu(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.export-wrap')) {
+    document.querySelectorAll('.export-menu').forEach(m => m.classList.remove('open'));
+  }
+});
+
+function exportScan(format) {
+  if (!currentScanId) return;
+  window.open(`${API}/api/scans/${currentScanId}/export?format=${format}`, '_blank');
+  document.getElementById('export-menu').classList.remove('open');
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ═══════════════ CHECKLIST — DPDP RULES, 2025 (source: G.S.R. 846(E), 13 Nov 2025) ═══════════════
+const CATEGORIES = [
+  {
+    id: 'notice', rule: 'Rule 3', effective: '13 May 2027',
+    title: 'Notice to Data Principals',
+    desc: 'The notice given before or at the point of seeking consent must stand on its own and give a fair, itemised account.',
+    checkpoints: [
+      { id: 'notice-independent', label: 'Notice is presented and understandable independently of any other information the company has made available.', cite: 'Rule 3(a)' },
+      { id: 'notice-plain', label: 'Notice uses clear, plain language sufficient to give specific and informed consent.', cite: 'Rule 3(b)' },
+      { id: 'notice-itemised', label: 'Notice includes an itemised description of the personal data being collected.', cite: 'Rule 3(b)(i)' },
+      { id: 'notice-purpose', label: 'Notice states the specified purpose(s) and describes the goods/services/uses the processing enables.', cite: 'Rule 3(b)(ii)' },
+      { id: 'notice-link', label: 'Notice gives a direct link to the website/app and describes how to withdraw consent, exercise rights, and complain to the Board.', cite: 'Rule 3(c)' },
+      { id: 'notice-withdraw-ease', label: 'Withdrawing consent is at least as easy as giving it.', cite: 'Rule 3(c)(i)' },
+    ],
+  },
+  {
+    id: 'consent-manager', rule: 'Rule 4 & First Schedule', effective: '13 Nov 2026',
+    title: 'Consent Manager Arrangements',
+    desc: 'Only applies if the company registers as a Consent Manager, or routes consent collection through one.',
+    checkpoints: [
+      { id: 'cm-fiduciary', label: 'The Consent Manager acts in a fiduciary capacity toward Data Principals.', cite: 'First Sch., Part B, item 8' },
+      { id: 'cm-records', label: 'Records of consents given/denied/withdrawn, notices, and data-sharing events are maintained on the platform.', cite: 'First Sch., Part B, item 3' },
+      { id: 'cm-access', label: 'Data Principals can access and obtain their consent records in machine-readable form on request.', cite: 'First Sch., Part B, item 4' },
+      { id: 'cm-retention', label: 'Consent records are retained for at least seven years, or longer as agreed or legally required.', cite: 'First Sch., Part B, item 4(c)' },
+      { id: 'cm-conflict', label: 'No conflict of interest exists between the Consent Manager and onboarded Data Fiduciaries.', cite: 'First Sch., Part B, items 9–10' },
+    ],
+  },
+  {
+    id: 'security', rule: 'Rule 6', effective: '13 May 2027',
+    title: 'Reasonable Security Safeguards',
+    desc: 'Minimum technical and organisational measures required to prevent a personal data breach.',
+    checkpoints: [
+      { id: 'sec-encryption', label: 'Personal data is protected via encryption, obfuscation, masking, or virtual tokens.', cite: 'Rule 6(1)(a)' },
+      { id: 'sec-access', label: 'Access to the computer resources used for processing is controlled by appropriate measures.', cite: 'Rule 6(1)(b)' },
+      { id: 'sec-logging', label: 'Logging, monitoring, and review are in place to detect and investigate unauthorised access.', cite: 'Rule 6(1)(c)' },
+      { id: 'sec-continuity', label: 'Data-backup and continuity measures exist in case confidentiality, integrity, or availability is compromised.', cite: 'Rule 6(1)(d)' },
+      { id: 'sec-log-retention', label: 'Security logs and related personal data are retained for a minimum of one year.', cite: 'Rule 6(1)(e)' },
+      { id: 'sec-processor-contract', label: 'Contracts with Data Processors include appropriate security-safeguard provisions.', cite: 'Rule 6(1)(f)' },
+    ],
+  },
+  {
+    id: 'breach', rule: 'Rule 7', effective: '13 May 2027',
+    title: 'Personal Data Breach Notification',
+    desc: 'What must happen the moment the company becomes aware of a breach.',
+    checkpoints: [
+      { id: 'breach-principal-notice', label: 'Affected Data Principals are notified without delay, in clear language, via their user account or a registered communication channel.', cite: 'Rule 7(1)' },
+      { id: 'breach-principal-content', label: "Notice to Data Principals covers: the breach's nature/extent/timing, its likely consequences, mitigation steps taken, safety steps they can take, and a responsive contact.", cite: 'Rule 7(1)(a)–(e)' },
+      { id: 'breach-board-immediate', label: 'The Data Protection Board is notified without delay with a description of the breach.', cite: 'Rule 7(2)(a)' },
+      { id: 'breach-board-72h', label: 'A detailed follow-up report reaches the Board within 72 hours of becoming aware (or an approved extension).', cite: 'Rule 7(2)(b)' },
+    ],
+  },
+  {
+    id: 'retention', rule: 'Rule 8', effective: '13 May 2027',
+    title: 'Storage Limitation & Erasure',
+    desc: 'When personal data must be erased, and what must be retained regardless.',
+    checkpoints: [
+      { id: 'ret-erase-purpose', label: 'Personal data is erased once its specified purpose is no longer served, unless retention is legally required.', cite: 'Rule 8(1)' },
+      { id: 'ret-48h-notice', label: 'The Data Principal is notified at least 48 hours before erasure, with a way to prevent it by re-engaging.', cite: 'Rule 8(2)' },
+      { id: 'ret-log-min', label: 'Processing logs and associated traffic data are retained for a minimum of one year regardless of purpose completion.', cite: 'Rule 8(3)' },
+      { id: 'ret-large-entity', label: 'If a large e-commerce, gaming, or social media entity (2 crore+ / 50 lakh+ registered users): data is erased after three years of Data Principal inactivity, except account-access and stored-token data.', cite: 'Third Schedule' },
+    ],
+  },
+  {
+    id: 'contact', rule: 'Rule 9 & 14(3)', effective: '13 May 2027',
+    title: 'Grievance & DPO Contact Publication',
+    desc: 'Public-facing contact and grievance-handling requirements.',
+    checkpoints: [
+      { id: 'contact-published', label: 'Business contact details of the DPO (or a responsible person) are prominently published on the website/app.', cite: 'Rule 9' },
+      { id: 'contact-in-responses', label: 'The same contact details are included in every response to a Data Principal rights request.', cite: 'Rule 9' },
+      { id: 'contact-grievance-system', label: 'A grievance redressal system is published, responding within a period not exceeding 90 days.', cite: 'Rule 14(3)' },
+    ],
+  },
+  {
+    id: 'children', rule: 'Rule 10', effective: '13 May 2027',
+    title: "Children's Data — Verifiable Parental Consent",
+    desc: "Required before processing anyone under 18's personal data, subject to listed exemptions.",
+    checkpoints: [
+      { id: 'child-measures', label: "Technical/organisational measures are in place to obtain verifiable parental consent before processing a child's data.", cite: 'Rule 10(1)' },
+      { id: 'child-parent-check', label: 'Due diligence confirms the identified parent is an identifiable adult, via reliable or voluntarily provided identity/age details.', cite: 'Rule 10(1)(a)–(b)' },
+      { id: 'child-exemption-review', label: 'Where an exemption is relied on (schools, healthcare, crèches, transport, government benefits, email accounts, safety tracking), it matches the conditions in the Fourth Schedule.', cite: 'Fourth Schedule' },
+    ],
+  },
+  {
+    id: 'disability', rule: 'Rule 11', effective: '13 May 2027',
+    title: 'Persons with Disabilities — Guardian Consent',
+    desc: "Verifying lawful guardianship before relying on a guardian's consent.",
+    checkpoints: [
+      { id: 'dis-guardian-check', label: 'Due diligence confirms the guardian was appointed by a court, a designated authority, or a local level committee.', cite: 'Rule 11(1)' },
+    ],
+  },
+  {
+    id: 'sdf', rule: 'Rule 13', effective: '13 May 2027',
+    title: 'Significant Data Fiduciary Obligations',
+    desc: 'Additional duties that apply only once the company is formally notified as a Significant Data Fiduciary.',
+    checkpoints: [
+      { id: 'sdf-dpia', label: 'An annual Data Protection Impact Assessment and audit is carried out.', cite: 'Rule 13(1)' },
+      { id: 'sdf-report', label: 'A report with significant audit/DPIA observations is furnished to the Board.', cite: 'Rule 13(2)' },
+      { id: 'sdf-algo-risk', label: 'Due diligence confirms algorithmic/technical processing tools are not likely to pose a risk to Data Principal rights.', cite: 'Rule 13(3)' },
+      { id: 'sdf-localisation', label: 'Any Central-Government-specified personal data is not transferred outside India, per notified restrictions.', cite: 'Rule 13(4)' },
+    ],
+  },
+  {
+    id: 'rights', rule: 'Rule 14', effective: '13 May 2027',
+    title: 'Data Principal Rights — Access Mechanisms',
+    desc: 'How individuals must be able to exercise their rights under the Act.',
+    checkpoints: [
+      { id: 'rights-means-published', label: 'The means to request exercise of rights are prominently published on the website/app.', cite: 'Rule 14(1)(a)' },
+      { id: 'rights-identifiers', label: 'Any identifying particulars needed to process a rights request (username, identifier) are clearly published.', cite: 'Rule 14(1)(b)' },
+      { id: 'rights-nomination', label: 'Data Principals can nominate another individual to exercise their rights on their behalf.', cite: 'Rule 14(4)' },
+    ],
+  },
+  {
+    id: 'transfer', rule: 'Rule 15', effective: '13 May 2027',
+    title: 'Cross-Border Data Transfer',
+    desc: 'Conditions on transferring personal data outside India.',
+    checkpoints: [
+      { id: 'transfer-compliance', label: 'Any transfer of personal data outside India meets requirements the Central Government may specify by general or special order.', cite: 'Rule 15' },
+    ],
+  },
+];
+
+const STATUS_KEY = 'dpdp_checkpoint_status';
+const COMPANY_KEY = 'dpdp_checklist_company';
+
+function getStatusMap() {
+  try { return JSON.parse(localStorage.getItem(STATUS_KEY) || '{}'); }
+  catch { return {}; }
+}
+function saveStatusMap(map) {
+  localStorage.setItem(STATUS_KEY, JSON.stringify(map));
+}
+function saveCompanyName() {
+  localStorage.setItem(COMPANY_KEY, document.getElementById('input-checklist-company').value);
+}
+
+function allCheckpoints() {
+  return CATEGORIES.flatMap(cat => cat.checkpoints.map(cp => ({ ...cp, categoryId: cat.id, categoryTitle: cat.title, rule: cat.rule })));
+}
+
+function renderChecklist() {
+  const statusMap = getStatusMap();
+  const list = document.getElementById('category-list');
+
+  list.innerHTML = CATEGORIES.map(cat => {
+    const impl = cat.checkpoints.filter(cp => statusMap[cp.id] === 'implemented').length;
+    const notimpl = cat.checkpoints.filter(cp => statusMap[cp.id] === 'not_implemented').length;
+    const total = cat.checkpoints.length;
+    let pillClass = '';
+    if (impl === total) pillClass = 'all-done';
+    else if (notimpl > 0) pillClass = 'has-gaps';
+
+    const rows = cat.checkpoints.map(cp => {
+      const status = statusMap[cp.id];
+      return `
+        <div class="checkpoint-row" data-print-status="${status === 'implemented' ? 'IMPLEMENTED' : status === 'not_implemented' ? 'NOT IMPLEMENTED' : 'NOT ASSESSED'}">
+          <div class="checkpoint-main">
+            <div class="checkpoint-label">${cp.label}</div>
+            <div class="checkpoint-cite">${cp.cite}</div>
+          </div>
+          <div class="radio-group">
+            <div class="radio-option ${status === 'implemented' ? 'selected-impl' : ''}" onclick="setStatus('${cp.id}','implemented')">
+              <span class="r-dot"></span> Implemented
+            </div>
+            <div class="radio-option ${status === 'not_implemented' ? 'selected-notimpl' : ''}" onclick="setStatus('${cp.id}','not_implemented')">
+              <span class="r-dot"></span> Not Implemented
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="category-card" id="cat-${cat.id}">
+        <div class="category-head" onclick="toggleCategory('${cat.id}')">
+          <div class="cat-toggle">+</div>
+          <div class="cat-main">
+            <div class="cat-title-row">
+              <span class="cat-rule-tag">${cat.rule}</span>
+              <span class="cat-effective-tag">from ${cat.effective}</span>
+            </div>
+            <div class="cat-title">${cat.title}</div>
+            <div class="cat-desc">${cat.desc}</div>
+          </div>
+          <div class="cat-progress-pill ${pillClass}">${impl}/${total} implemented</div>
+        </div>
+        <div class="checkpoint-list">${rows}</div>
+      </div>`;
+  }).join('');
+
+  updateProgress();
+
+  const savedCompany = localStorage.getItem(COMPANY_KEY);
+  if (savedCompany) document.getElementById('input-checklist-company').value = savedCompany;
+}
+
+function toggleCategory(id) {
+  document.getElementById('cat-' + id).classList.toggle('expanded');
+}
+
+function setStatus(checkpointId, status) {
+  const statusMap = getStatusMap();
+  // Clicking the already-selected option clears it back to "not assessed"
+  statusMap[checkpointId] = statusMap[checkpointId] === status ? undefined : status;
+  if (statusMap[checkpointId] === undefined) delete statusMap[checkpointId];
+  saveStatusMap(statusMap);
+  renderChecklist();
+  // Re-expand the category this checkpoint belongs to, since renderChecklist rebuilds the DOM
+  const cat = CATEGORIES.find(c => c.checkpoints.some(cp => cp.id === checkpointId));
+  if (cat) document.getElementById('cat-' + cat.id).classList.add('expanded');
+}
+
+function updateProgress() {
+  const statusMap = getStatusMap();
+  const all = allCheckpoints();
+  const total = all.length;
+  const impl = all.filter(cp => statusMap[cp.id] === 'implemented').length;
+  const notimpl = all.filter(cp => statusMap[cp.id] === 'not_implemented').length;
+  const open = total - impl - notimpl;
+
+  document.getElementById('cl-impl').textContent = impl;
+  document.getElementById('cl-notimpl').textContent = notimpl;
+  document.getElementById('cl-open').textContent = open;
+  document.getElementById('cl-total-label').textContent = `of ${total} total`;
+  document.getElementById('cl-bar-impl').style.width = `${(impl/total)*100}%`;
+  document.getElementById('cl-bar-notimpl').style.width = `${(notimpl/total)*100}%`;
+
+  document.getElementById('stat-checklist').textContent = `${Math.round((impl/total)*100)}%`;
+  document.getElementById('stat-checklist-sub').textContent = `${impl} of ${total} checkpoints implemented`;
+}
+
+// ── Checklist export ──
+function exportChecklist(format) {
+  const statusMap = getStatusMap();
+  const company = localStorage.getItem(COMPANY_KEY) || 'Unnamed engagement';
+  const all = allCheckpoints();
+  const now = new Date().toISOString();
+
+  if (format === 'csv') {
+    const rows = [['Category', 'Rule', 'Checkpoint', 'Citation', 'Status']];
+    all.forEach(cp => {
+      const status = statusMap[cp.id] === 'implemented' ? 'Implemented'
+                    : statusMap[cp.id] === 'not_implemented' ? 'Not Implemented' : 'Not Assessed';
+      rows.push([cp.categoryTitle, cp.rule, cp.label, cp.cite, status]);
+    });
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    downloadBlob(csv, `dpdp_checklist_${company.replace(/\s+/g,'_')}.csv`, 'text/csv');
+
+  } else if (format === 'json') {
+    const data = {
+      company, exported_at: now,
+      source: 'Digital Personal Data Protection Rules, 2025 (G.S.R. 846(E), 13 Nov 2025)',
+      categories: CATEGORIES.map(cat => ({
+        id: cat.id, title: cat.title, rule: cat.rule, effective: cat.effective,
+        checkpoints: cat.checkpoints.map(cp => ({
+          id: cp.id, label: cp.label, cite: cp.cite,
+          status: statusMap[cp.id] === 'implemented' ? 'implemented'
+                : statusMap[cp.id] === 'not_implemented' ? 'not_implemented' : 'not_assessed',
+        })),
+      })),
+    };
+    downloadBlob(JSON.stringify(data, null, 2), `dpdp_checklist_${company.replace(/\s+/g,'_')}.json`, 'application/json');
+  }
+
+  document.getElementById('checklist-export-menu').classList.remove('open');
+}
+
+// ═══════════════ INIT ═══════════════
+renderChecklist();
+if (lastScanId) {
+  document.getElementById('input-scan-id').value = lastScanId;
+}
+</script>
+</body>
+</html>
