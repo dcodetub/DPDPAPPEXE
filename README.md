@@ -69,6 +69,48 @@ into a single file, and drops it at `dist\DPDP_Scanner.exe`.
 **Expected size:** the bundled `.exe` is typically 150–250 MB, since it
 includes an entire Python runtime plus every dependency.
 
+---
+
+## Standalone macOS executable (no install, no dependencies)
+
+Same idea as the Windows `.exe` above, built via the same PyInstaller
+spec on a Mac runner instead.
+
+### Build in the cloud
+
+This project also includes `.github/workflows/build-macos.yml`, which
+builds the executable on a free, temporary macOS machine in the cloud.
+
+1. Same GitHub repo as above works for both — no separate setup needed.
+2. Go to the **Actions** tab. A run titled "Build macOS Executable" appears alongside the Windows one and builds automatically on push (or trigger it manually with **Run workflow**).
+3. Once it finishes (~3–5 minutes), open the run → **Artifacts** → download `DPDP_Scanner-macos`.
+4. Unzip it — inside is a `DPDP_Scanner` executable (no file extension; that's normal on macOS).
+
+### ⚠️ Important — Gatekeeper will block it on first run
+
+This binary isn't signed or notarized (that requires a paid Apple
+Developer account), so **macOS will refuse to open it the normal way**
+and may say it's "damaged" or "from an unidentified developer." This
+happens to every unsigned app, not just this one. To run it anyway:
+
+```bash
+# In Terminal, from the folder containing the unzipped file:
+chmod +x DPDP_Scanner
+xattr -cr DPDP_Scanner      # removes the quarantine flag Gatekeeper set
+./DPDP_Scanner
+```
+
+Or via Finder: right-click (not double-click) → **Open** → confirm
+**Open** in the warning dialog. You only need to do this once per copy
+of the file.
+
+### Once it's running
+
+- It prints the dashboard URL and logs to the terminal window
+- It opens your browser to `http://localhost:8000` automatically
+- Its database (`dpdp_scanner.db`) is created next to the executable and persists between runs
+- Copy the file anywhere on the same Mac, or to another Mac — Gatekeeper's one-time approval above is per-file, so a copy moved to a new machine will need the same `xattr -cr` step again
+
 
 
 ### Using the dashboard
@@ -104,6 +146,7 @@ variables:
 | `REQUEST_TIMEOUT_SECONDS` | `10` | Per-request HTTP timeout. |
 | `CRAWL_DELAY_SECONDS` | `0.5` | Polite delay between requests. |
 | `ALLOW_HTTP_FALLBACK` | `false` | FR1: set `true` to permit `http://` (HTTPS-only by default). |
+| `SSL_VERIFY` | `true` | Set to `false` to disable HTTPS certificate checking (insecure, debug only), or to a file path (e.g. `/etc/ssl/corp-ca.pem`) to trust a corporate proxy/antivirus root CA — fixes `self-signed certificate in certificate chain` errors properly. |
 | `MAX_CONCURRENT_SCANS` | `5` | Matches Section 22 non-functional target. |
 
 ---
@@ -126,7 +169,8 @@ variables:
 dpdp_scanner/
 ├── .github/
 │   └── workflows/
-│       └── build.yml      # Cloud build — produces the .exe on GitHub's servers
+│       ├── build.yml         # Cloud build — Windows .exe
+│       └── build-macos.yml   # Cloud build — macOS executable
 ├── app/
 │   ├── main.py          # FastAPI app + endpoints + GUI serving
 │   ├── config.py         # Settings (env-overridable, frozen-exe-aware)

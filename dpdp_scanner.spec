@@ -2,12 +2,15 @@
 """
 dpdp_scanner.spec
 ------------------
-PyInstaller build spec. Produces a single DPDP_Scanner.exe with Python,
-FastAPI, uvicorn, SQLAlchemy, httpx, and BeautifulSoup all bundled in —
-no separate install needed on the machine that runs it.
+PyInstaller build spec. Produces a single standalone DPDP_Scanner
+executable with Python, FastAPI, uvicorn, SQLAlchemy, httpx, and
+BeautifulSoup all bundled in — no separate install needed on the
+machine that runs it. Used identically by both build workflows:
+  .github/workflows/build.yml        (Windows -> DPDP_Scanner.exe)
+  .github/workflows/build-macos.yml  (macOS   -> DPDP_Scanner, no extension)
 
 Build with:  python -m PyInstaller dpdp_scanner.spec --clean --noconfirm
-(or just run BUILD.bat, which does this for you)
+(or just run BUILD.bat on Windows, which does this for you)
 """
 
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules

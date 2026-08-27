@@ -141,7 +141,12 @@ class Crawler:
 
         headers = {"User-Agent": settings.USER_AGENT}
 
-        with httpx.Client(headers=headers, follow_redirects=True, timeout=settings.REQUEST_TIMEOUT_SECONDS) as client:
+        with httpx.Client(
+            headers=headers,
+            follow_redirects=True,
+            timeout=settings.REQUEST_TIMEOUT_SECONDS,
+            verify=settings.SSL_VERIFY,
+        ) as client:
             robots = RobotsChecker(self.start_url)
             robots.load(client)
 

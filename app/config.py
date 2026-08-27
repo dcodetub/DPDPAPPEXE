@@ -7,8 +7,11 @@ Values can be overridden via environment variables of the same name
 (e.g. DATABASE_URL, MAX_PAGES_PER_SCAN).
 """
 
+import logging
 import os
 import sys
+
+logger = logging.getLogger(__name__)
 
 
 def _default_db_path() -> str:
@@ -29,6 +32,26 @@ def _default_db_path() -> str:
     return db_path.replace(os.sep, "/")  # SQLite URLs use forward slashes
 
 
+def _parse_ssl_verify(value: str):
+    """Interpret SSL_VERIFY as a bool, or as a path to a custom CA bundle.
+
+    httpx's `verify` parameter accepts True/False or a path to a PEM file.
+    This lets a corporate proxy/antivirus's self-signed root CA be trusted
+    explicitly (secure) rather than disabling verification outright (insecure).
+    """
+    lowered = value.strip().lower()
+    if lowered in ("true", "1", "yes"):
+        return True
+    if lowered in ("false", "0", "no"):
+        logger.warning(
+            "SSL_VERIFY is disabled — HTTPS certificate checking is OFF for all "
+            "crawler requests. This is insecure and should only be used for "
+            "local debugging, never for production scanning."
+        )
+        return False
+    return value  # treat as a filesystem path to a CA bundle (e.g. corporate root CA)
+
+
 class Settings:
     # ── Database ──────────────────────────────────────────────────────────────
     # Defaults to local SQLite for easy MVP bring-up. Point DATABASE_URL at a
@@ -45,6 +68,14 @@ class Settings:
         "USER_AGENT",
         "DPDPReadinessScanner/1.0 (+https://example.com/scanner-info)"
     )
+
+    # ── TLS verification ────────────────────────────────────────────────────────
+    # Default: verify against the standard public CA bundle (certifi).
+    # Set SSL_VERIFY=false to disable verification entirely (insecure, debug
+    # only), or SSL_VERIFY=/path/to/ca-bundle.pem to trust a corporate/
+    # antivirus root CA that intercepts HTTPS traffic — the secure fix for
+    # "self-signed certificate in certificate chain" errors.
+    SSL_VERIFY = _parse_ssl_verify(os.getenv("SSL_VERIFY", "true"))
 
     # ── Priority keywords (FR2: prioritize these page types in crawl order) ───
     # Expanded per the Digital Personal Data Protection Rules, 2025
