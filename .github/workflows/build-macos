@@ -1,0 +1,49 @@
+name: Build macOS Executable
+
+# Builds a standalone DPDP_Scanner executable on a macOS runner in the
+# cloud — no local Mac or Python setup needed. Runs automatically on
+# every push, and can also be triggered manually from the Actions tab.
+#
+# NOTE: this binary is unsigned (no Apple Developer account / notarization
+# configured), so macOS Gatekeeper will block it on first run. See the
+# README for the one-time steps to open it anyway — this is normal for
+# any unsigned app, not a bug in the build.
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Build DPDP_Scanner (macOS binary)
+        run: python -m PyInstaller dpdp_scanner.spec --clean --noconfirm
+
+      - name: Make binary executable and zip with permissions preserved
+        run: |
+          chmod +x dist/DPDP_Scanner
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent DPDP_Scanner DPDP_Scanner-macos.zip
+
+      - name: Upload built executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: DPDP_Scanner-macos
+          path: dist/DPDP_Scanner-macos.zip
+          retention-days: 30
